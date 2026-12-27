@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101311"><title>The 31 Club</title>
+<style>
+:root{color-scheme:dark;--bg:#101311;--panel:#1a201c;--panel2:#222a25;--line:#344039;--text:#f3f6f2;--muted:#aab5ad;--lime:#c6f36a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#29372b 0,transparent 34%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,sans-serif}
+main{max-width:850px;margin:auto;padding:24px 16px 60px}.top,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.eyebrow,.tag{color:var(--lime);font-size:12px;font-weight:800;letter-spacing:1.5px}.logo{font-size:clamp(36px,9vw,58px);line-height:1;font-weight:950;letter-spacing:-2px;margin:16px 0}.logo span{color:var(--lime)}.sub,.muted{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:12px}
+.scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:10px}.player{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:13px}.player.active{border-color:var(--lime)}
+.big{font-size:27px;font-weight:900;margin:7px 0}button,input{font:inherit;border-radius:11px;border:1px solid var(--line);background:#27312a;color:var(--text);padding:11px 13px}button{font-weight:750;cursor:pointer}button.primary{background:var(--lime);color:#172012;border-color:var(--lime)}button:disabled{opacity:.4}
+.exercise-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.exercise{background:var(--panel2);border:1px solid var(--line);border-radius:15px;text-align:center;padding:12px 6px}.exercise strong{display:block;font-size:23px}.exercise button{width:100%;margin-top:8px;padding:8px 3px;font-size:12px}.exercise.done{border-color:var(--lime)}.exercise.done button{background:var(--lime);color:#172012}
+.daylist{display:grid;gap:7px;margin-top:12px}.dayrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);padding:10px 12px;border-radius:11px}.dayrow.today{outline:1px solid var(--lime)}
+.small{font-size:13px}.notice{padding:12px;border-radius:12px;background:#332b1d;color:#ffcf8a;font-size:13px}.error{background:#3b2222;color:#ffb3b3}.hidden{display:none!important}input{width:100%;margin:8px 0}footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:13px}.stat strong{display:block;font-size:25px;margin-top:4px}.match-result{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}.winner{border-color:var(--lime)}.match-score{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;margin-top:10px}.match-score strong{font-size:20px}.result-label{color:var(--lime);font-weight:800}
+@media(max-width:500px){.player{padding:10px 8px}.big{font-size:22px}.stats-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="eyebrow">JANUARY 2027 · OPEN CHALLENGE</div><div class="pill" id="connection">Connecting…</div></div>
+<div class="logo">THE 31 <span>CLUB</span></div><p class="sub">One day. One more rep. Three moves. Complete it together.</p>
+<div id="message" class="notice hidden"></div>
+<section class="card" id="joinCard"><div class="tag">JOIN THE CLUB</div><h2 id="joinHeading">Choose your player name</h2><p class="muted small">Your name appears on the shared leaderboard. Use the same phone and browser to keep your progress.</p><input id="nameInput" maxlength="20" placeholder="Your name"><button id="joinBtn" class="primary">Join challenge</button></section>
+<section class="card hidden" id="appCard"><div class="row"><div><div class="tag">YOUR SCORECARD</div><h2 id="welcome">Welcome</h2></div><button id="changeName">Change name</button></div>
+<div class="stats-grid">
+ <div class="stat"><div class="tag">CURRENT STREAK</div><strong id="myStreak">0 days</strong><div class="muted small">Consecutive completed days</div></div>
+ <div class="stat"><div class="tag">BEST STREAK</div><strong id="myBestStreak">0 days</strong><div class="muted small">Your longest run</div></div>
+</div>
+<div class="row" style="margin-top:16px"><div><div class="tag">CHOOSE A DAY</div><strong id="dayTitle">Day 1</strong><div class="muted small" id="dateLabel"></div></div><div class="row"><button id="prev">←</button><button id="today" class="primary">Today</button><button id="next">→</button></div></div>
+<div class="exercise-grid">
+<div class="exercise" id="pushCard"><div class="tag">PUSH-UPS</div><strong id="pushCount">0 / 1</strong><button id="pushBtn">Mark done</button></div>
+<div class="exercise" id="sitCard"><div class="tag">SIT-UPS</div><strong id="sitCount">0 / 1</strong><button id="sitBtn">Mark done</button></div>
+<div class="exercise" id="squatCard"><div class="tag">SQUATS</div><strong id="squatCount">0 / 1</strong><button id="squatBtn">Mark done</button></div>
+</div><p class="muted small">Tap each exercise once you’ve completed the full target. You can untick it if needed.</p>
+</section>
+<section class="card"><div class="row"><div><div class="tag">THE CLUB</div><h2>Everyone progressing together</h2></div><div class="pill" id="memberCount">0 members</div></div><div class="scoreboard" id="scoreboard" style="margin-top:12px"></div><div class="stats-grid"><div class="stat"><div class="tag">CLUB REPS</div><strong id="clubReps">0</strong><div class="muted small">of 2,976 total reps</div></div><div class="stat"><div class="tag">COMPLETED DAYS</div><strong id="clubDays">0 / 62</strong><div class="muted small">Player-days completed</div></div></div></section>
+<section class="card"><div class="row"><div><div class="tag">THE MONTH</div><h2>Daily progress</h2></div><div class="pill">31 DAYS</div></div><div class="daylist" id="daylist"></div></section>
+<footer>31 days · 496 push-ups · 496 sit-ups · 496 squats to complete the challenge.</footer>
+</main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,onSnapshot,collection}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyAzSoXPDqKrLnSOa5MZ0s0I_KH46Z3gsUw",authDomain:"club-7e84c.firebaseapp.com",projectId:"club-7e84c",storageBucket:"club-7e84c.firebasestorage.app",messagingSenderId:"201903390735",appId:"1:201903390735:web:0735d56cc66f466912e37a",measurementId:"G-121DPBM61L"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),room="main";
+let uid=null,myName="",selectedDay=1,profiles={},scores={},ready=false;
+const $=id=>document.getElementById(id),profileCol=collection(db,"rooms",room,"players"),scoreCol=collection(db,"rooms",room,"scores"),profileRef=id=>doc(db,"rooms",room,"players",id),scoreRef=(id,n)=>doc(db,"rooms",room,"scores",`${id}_day${n}`);
+const dateLabel=n=>new Date(Date.UTC(2027,0,n)).toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
+const keys=["pushUps","sitUps","squats"];
+function msg(t,e=false){$("message").textContent=t;$("message").classList.remove("hidden");$("message").classList.toggle("error",e)}
+function myScore(n){return scores[`${uid}_day${n}`]||{day:n}}
+function completed(x,n){return keys.every(k=>Number(x?.[k]||0)>=n)}
+function dayReps(x,n){return keys.reduce((a,k)=>a+Math.min(Number(x?.[k]||0),n),0)}
+function streakStats(id){
+ let best=0,run=0,lastDone=0;
+ for(let n=1;n<=31;n++){if(completed(scores[`${id}_day${n}`],n)){run++;best=Math.max(best,run);lastDone=n}else run=0}
+ // Current streak is the consecutive run ending on the latest completed day.
+ let current=0;if(lastDone){for(let n=lastDone;n>=1&&completed(scores[`${id}_day${n}`],n);n--)current++}
+ return{current,best,lastDone};
+}
+function playerDay(id,n){return scores[`${id}_day${n}`]||{}}
+function render(){
+ $("appCard").classList.toggle("hidden",!myName);$("joinCard").classList.toggle("hidden",!!myName);$("welcome").textContent=`Welcome, ${myName}`;
+ $("dayTitle").textContent=`Day ${selectedDay}`;$("dateLabel").textContent=dateLabel(selectedDay);let d=myScore(selectedDay);
+ keys.forEach((k,i)=>{let ids=["push","sit","squat"],done=Number(d[k]||0)>=selectedDay;$(`${ids[i]}Count`).textContent=`${done?selectedDay:0} / ${selectedDay}`;$(`${ids[i]}Btn`).textContent=done?"Completed ✓":"Mark done";$(`${ids[i]}Card`).classList.toggle("done",done)});
+ $("prev").disabled=selectedDay===1;$("next").disabled=selectedDay===31;
+ const mine=streakStats(uid||"");$("myStreak").textContent=`${mine.current} day${mine.current===1?"":"s"}`;$("myBestStreak").textContent=`${mine.best} day${mine.best===1?"":"s"}`;
+ let rows=Object.entries(profiles).map(([id,p])=>{let reps=0,days=0;for(let n=1;n<=31;n++){let x=scores[`${id}_day${n}`]||{};reps+=dayReps(x,n);if(completed(x,n))days++}return{id,name:p.name||"Player",reps,days,...streakStats(id)}}).sort((a,b)=>b.reps-a.reps||b.days-a.days);
+ $("memberCount").textContent=`${rows.length} member${rows.length===1?"":"s"}`;
+ $("scoreboard").innerHTML=rows.map((p,i)=>`<div class="player ${p.id===uid?'active':''}"><div class="row"><strong>${escapeHtml(p.name)}</strong><span class="small muted">${p.days}/31 days</span></div><div class="big">${p.reps.toLocaleString("en-GB")} <span class="small muted">/ 1,488</span></div><div class="small muted">${Math.round(p.reps/1488*100)}% complete · 🔥 ${p.current}-day streak · best ${p.best}</div></div>`).join("")||'<p class="muted small">No members yet. Be the first to join.</p>';
+ const clubReps=rows.reduce((a,p)=>a+p.reps,0),clubDays=rows.reduce((a,p)=>a+p.days,0);
+ $("clubReps").textContent=clubReps.toLocaleString("en-GB");$("clubDays").textContent=`${clubDays} / ${rows.length*31}`;
+ $("daylist").innerHTML=Array.from({length:31},(_,i)=>{let n=i+1,x=myScore(n),c=keys.filter(k=>Number(x[k]||0)>=n).length;return `<div class="dayrow ${n===selectedDay?'today':''}"><div><strong>Day ${n}</strong><div class="muted small">${dateLabel(n)}</div></div><span class="small">${c===3?'✓ Complete':`${c}/3 exercises`}</span><button data-day="${n}" style="padding:7px 10px">View</button></div>`}).join("");
+ $("daylist").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{selectedDay=+b.dataset.day;render()}));
+
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function join(){let name=$("nameInput").value.trim();if(!name){msg("Enter a player name to join.",true);return}if(name.length>20){msg("Please keep your name to 20 characters or fewer.",true);return}try{await setDoc(profileRef(uid),{name,joinedAt:Date.now()},{merge:true});myName=name;render();$("message").classList.add("hidden")}catch(e){msg("Couldn’t join. Check Firestore rules and try again.",true);console.error(e)}}
+async function toggle(i){if(!ready||!myName)return;let k=keys[i],d=myScore(selectedDay),v=Number(d[k]||0)>=selectedDay?0:selectedDay;try{await setDoc(scoreRef(uid,selectedDay),{uid,playerName:myName,day:selectedDay,[k]:v},{merge:true})}catch(e){msg("Couldn’t save your update. Check Firestore rules.",true);console.error(e)}}
+$("joinBtn").onclick=join;$("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")join()});$("changeName").onclick=()=>{$("nameInput").value=myName;myName="";render()};$("prev").onclick=()=>{selectedDay=Math.max(1,selectedDay-1);render()};$("next").onclick=()=>{selectedDay=Math.min(31,selectedDay+1);render()};$("today").onclick=()=>{let n=new Date();selectedDay=n.getFullYear()===2027&&n.getMonth()===0?n.getDate():1;render()};["pushBtn","sitBtn","squatBtn"].forEach((id,i)=>$(id).onclick=()=>toggle(i));
+try{const credential=await signInAnonymously(auth);uid=credential.user.uid;$("connection").textContent="Connected";ready=true;let p=await getDoc(profileRef(uid));if(p.exists()){myName=p.data().name||"";$("nameInput").value=myName}
+onSnapshot(profileCol,s=>{profiles={};s.forEach(d=>profiles[d.id]=d.data());render()},e=>{msg("Couldn’t load members. Check Firestore rules.",true);console.error(e)});
+onSnapshot(scoreCol,s=>{scores={};s.forEach(d=>scores[d.id]=d.data());render()},e=>{msg("Couldn’t load scores. Check Firestore rules.",true);console.error(e)});
+render()}catch(e){$("connection").textContent="Not connected";msg("Couldn’t connect. Check Anonymous sign-in and Firestore rules.",true);console.error(e)}
+</script></body></html>
